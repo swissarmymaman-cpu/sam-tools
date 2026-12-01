@@ -6,6 +6,7 @@
 <title>SAM Metabolic Health Self-Assessment</title>
 <link rel="icon" type="image/png" href="https://app.swissarmymum.com/icons/logo-stamp.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script data-goatcounter="https://swissarmymum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -179,6 +180,20 @@ h1 { font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.3; mar
 </div>
 
 <script>
+/* Anonymous usage counts (GoatCounter): no cookies, nothing that identifies
+   the visitor, and never their answers. Only events named below are sent. */
+const TOOL_NAME = 'metabolic';
+function track(event) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: TOOL_NAME + '/' + event, title: TOOL_NAME + ': ' + event, event: true }); } catch (e) {}
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  if (a.href.includes('swissarmymum.com/subscribe')) track('click-subscribe');
+  else if (a.href.includes('swissarmymum.com/p/')) track('click-post');
+  else if (a.href.includes('youtube.com') || a.href.includes('youtu.be')) track('click-video');
+});
+
 // 7 questions, grouped into 4 dimensions. Question option index (0-4) is inverted to a
 // health value (4 - index) so "Never" (index 0) scores 4 (best) and "Always" (index 4) scores 0 (worst).
 const dimGroups = [
@@ -195,7 +210,7 @@ const strings = {
     langToggle: 'ES',
     introH1: 'How metabolically healthy are you?',
     introBody: 'Seven questions. About a minute. A clear picture of your metabolic health right now, across glucose stability, cravings, energy, and weight regulation, the patterns that show up long before a lab test catches anything.',
-    introNote: 'No data is stored. Your answers stay in your browser and disappear when you close the tab. Screenshot your result if you want to track it over time.',
+    introNote: 'Your answers never leave your browser and disappear when you close the tab. We only count anonymous visits: no cookies, nothing that identifies you. Screenshot your result if you want to track it over time.',
     startBtn: 'Start the assessment',
     backBtn: 'Back',
     nextBtn: 'Next',
@@ -238,7 +253,7 @@ This is educational, not personal medical advice. Your biology, history, and con
     langToggle: 'EN',
     introH1: '¿Cómo está tu salud metabólica?',
     introBody: 'Siete preguntas. Un minuto. Una imagen clara de tu salud metabólica ahora mismo: tu estabilidad glucémica, tus antojos, tu energía y tu regulación de peso, los patrones que aparecen mucho antes de que un análisis los detecte.',
-    introNote: 'No se guarda ningún dato. Tus respuestas se quedan en tu navegador y desaparecen al cerrar la pestaña. Haz una captura si quieres llevar un seguimiento.',
+    introNote: 'Tus respuestas nunca salen de tu navegador y desaparecen al cerrar la pestaña. Solo contamos visitas anónimas: sin cookies, nada que te identifique. Haz una captura si quieres llevar un seguimiento.',
     startBtn: 'Empezar la evaluación',
     backBtn: 'Volver',
     nextBtn: 'Siguiente',
@@ -312,6 +327,7 @@ function show(id) {
 }
 
 function startAssessment() {
+  track('started-' + lang);
   answers = new Array(7).fill(null);
   current = 0;
   renderQuestion();
@@ -385,6 +401,7 @@ function showResult() {
   if (totalFrac >= 0.75) { interpEl.textContent = s.interpGood; interpEl.className = 'result-interp good'; }
   else if (totalFrac >= 0.5) { interpEl.textContent = s.interpMid; interpEl.className = 'result-interp mid'; }
   else { interpEl.textContent = s.interpLow; interpEl.className = 'result-interp low'; }
+  track('finished-' + interpEl.className.split(' ').pop());
 
   drawRadar();
 
