@@ -6,6 +6,7 @@
 <title>SAM Weekly Planner</title>
 <link rel="icon" type="image/png" href="https://app.swissarmymum.com/icons/logo-stamp.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script data-goatcounter="https://swissarmymum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -270,6 +271,20 @@ h1 { font-size: 22px; font-weight: 600; line-height: 1.3; margin-bottom: 0.6rem;
 </div>
 
 <script>
+/* Anonymous usage counts (GoatCounter): no cookies, nothing that identifies
+   the visitor, and never their answers. Only events named below are sent. */
+const TOOL_NAME = 'planner';
+function track(event) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: TOOL_NAME + '/' + event, title: TOOL_NAME + ': ' + event, event: true }); } catch (e) {}
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  if (a.href.includes('swissarmymum.com/subscribe')) track('click-subscribe');
+  else if (a.href.includes('swissarmymum.com/p/')) track('click-post');
+  else if (a.href.includes('youtube.com') || a.href.includes('youtu.be')) track('click-video');
+});
+
 /* ================= Data ================= */
 const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
 const DOW = {
@@ -362,7 +377,7 @@ const strings = {
     areaBodyLabel: 'Sleep & Exercise', areaMindLabel: 'Mental Well-Being',
     h1: 'Build the habits that matter',
     introBody: 'Everything in the list is SAM\u2019s 80/20: the smallest dose that gets you most of the benefit. Hit + to place a habit on as many days as you like, and watch the numbers climb as you close in on each target. When the week looks right, export it straight to your calendar.',
-    privacyNote: 'No data is stored. Everything stays in your browser and disappears when you close the tab, so export when you\u2019re done.',
+    privacyNote: 'Your plan never leaves your browser and disappears when you close the tab, so export when you\u2019re done.',
     tabWeek: 'Week', tabMonth: 'Month (less frequent)',
     overall: 'Overall', pillarFocusLabel: 'Focus on',
     comingSoon: 'Glow and Flow are coming soon. For now, build around Body and Mind.',
@@ -396,7 +411,7 @@ const strings = {
     areaBodyLabel: 'Sueño y Ejercicio', areaMindLabel: 'Bienestar Mental',
     h1: 'Construye los hábitos que importan',
     introBody: 'Todo lo que ves en la lista es el 80/20 de SAM: la dosis mínima que te da la mayor parte del beneficio. Pulsa + para colocar un hábito en tantos días como quieras y mira cómo suben los porcentajes a medida que te acercas a cada objetivo. Cuando la semana te convenza, expórtala directamente a tu calendario.',
-    privacyNote: 'No se guarda ningún dato. Todo se queda en tu navegador y desaparece al cerrar la pestaña, así que exporta cuando termines.',
+    privacyNote: 'Tu plan nunca sale de tu navegador y desaparece al cerrar la pestaña, así que exporta cuando termines.',
     tabWeek: 'Semana', tabMonth: 'Mes (lo menos frecuente)',
     overall: 'General', pillarFocusLabel: 'Enfócate en',
     comingSoon: 'Glow y Flow llegarán pronto. Por ahora, construye alrededor de Body y Mind.',
@@ -437,6 +452,7 @@ let placedMonthly = [];  // {uid, itemId, date, time, min}
 let placerTarget = null;
 let selectedDays = new Set();
 let uidCounter = 1;
+let firstHabitTracked = false;
 
 const t = () => strings[lang];
 const itemById = id => ITEMS.find(i => i.id === id);
@@ -614,6 +630,7 @@ function confirmPlace() {
     DAYS.filter(d => selectedDays.has(d)).forEach(day =>
       placedBlocks.push({ uid: uidCounter++, itemId: placerTarget.itemId, day, time, min }));
   }
+  if (!firstHabitTracked) { firstHabitTracked = true; track('first-habit-' + lang); }
   closePlacer();
   renderAll();
 }
@@ -722,6 +739,7 @@ const SAMPLE_WEEK = [
   ['mon','review','21:20'], ['tue','review','21:20'], ['wed','review','21:20'], ['thu','review','21:20'], ['fri','review','21:20'], ['sat','review','21:20'], ['sun','review','21:20']
 ];
 function loadSample() {
+  track('sample-' + view);
   if (view === 'week') {
     placedBlocks = SAMPLE_WEEK.map(([day, itemId, time]) => ({ uid: uidCounter++, itemId, day, time, min: itemById(itemId).defaultMin }));
   } else {
@@ -787,6 +805,7 @@ function exportICS() {
     });
   }
   lines.push('END:VCALENDAR');
+  track('export-' + view);
   const blob = new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -848,6 +867,7 @@ function handleImport(e) {
   reader.onload = () => {
     const { weekly, monthly, skipped } = parseICS(String(reader.result));
     if (!weekly.length && !monthly.length) { showToast(t().importNone); return; }
+    track('reupload');
     if (weekly.length) placedBlocks = weekly;
     if (monthly.length) placedMonthly = monthly;
     if (!weekly.length && monthly.length && view === 'week') setView('month', true);
