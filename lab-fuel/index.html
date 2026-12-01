@@ -7,6 +7,7 @@
 <meta name="description" content="SAM Lab: is it what you add, or what you cut? Real data from three open-access papers on Mediterranean eating and ultra-processed food, turned into something you can play with.">
 <link rel="icon" type="image/png" href="https://app.swissarmymum.com/icons/logo-stamp.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script data-goatcounter="https://swissarmymum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -302,6 +303,30 @@ footer a{font-size:13px;font-weight:600;text-decoration:none}
 <footer><a href="https://www.swissarmymum.com" target="_blank" rel="noopener">swissarmymum.com</a></footer>
 
 <script>
+/* Anonymous usage counts (GoatCounter): no cookies, nothing that identifies
+   the visitor, never anything typed into the page. Only events named below are sent. */
+const TOOL_NAME = 'lab-fuel';
+function track(event) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: TOOL_NAME + '/' + event, title: TOOL_NAME + ': ' + event, event: true }); } catch (e) {}
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  if (e.target.closest('#lang')) { setTimeout(() => track('switched-to-' + document.documentElement.lang), 0); return; }
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  if (a.href.includes('swissarmymum.com/subscribe')) track('click-subscribe');
+  else if (a.href.includes('swissarmymum.com/p/')) track('click-post');
+  else if (a.href.includes('doi.org')) track('click-paper');
+  else if (a.href.includes('tools.swissarmymum.com')) track('click-tool');
+});
+// "Read to the end": counted once, when the footer scrolls into view.
+(() => {
+  const foot = document.querySelector('footer');
+  if (!foot || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { track('read-to-end'); io.disconnect(); } });
+  io.observe(foot);
+})();
+
 /* DATA: every number on this page, keyed by data-sheet id (_work/data-sheet.json), copied as printed.
    a_  Galbete et al. 2018, European Journal of Epidemiology (umbrella review). Table 1 rows: relative risk, highest vs lowest
        Mediterranean adherence; e = [value, lower, upper]; g = NutriGrade grade; by = meta-analysis first author and year.
