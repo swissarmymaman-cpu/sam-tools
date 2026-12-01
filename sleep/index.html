@@ -6,6 +6,7 @@
 <title>SAM Sleep Self-Assessment</title>
 <link rel="icon" type="image/png" href="https://app.swissarmymum.com/icons/logo-stamp.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script data-goatcounter="https://swissarmymum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -186,6 +187,20 @@ h1 { font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.3; mar
 </div>
 
 <script>
+/* Anonymous usage counts (GoatCounter): no cookies, nothing that identifies
+   the visitor, and never their answers. Only events named below are sent. */
+const TOOL_NAME = 'sleep';
+function track(event) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: TOOL_NAME + '/' + event, title: TOOL_NAME + ': ' + event, event: true }); } catch (e) {}
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  if (a.href.includes('swissarmymum.com/subscribe')) track('click-subscribe');
+  else if (a.href.includes('swissarmymum.com/p/')) track('click-post');
+  else if (a.href.includes('youtube.com') || a.href.includes('youtu.be')) track('click-video');
+});
+
 /* =====================================================================
    CONFIG: edit these links on GitHub. Nothing else needs to change.
    ---------------------------------------------------------------------
@@ -202,7 +217,7 @@ const strings = {
     langToggle: 'ES',
     introH1: 'How well are you actually sleeping?',
     introBody: 'Six questions. One minute. A clear picture of where your sleep stands across the dimensions that predict long-term health, not just how many hours you get.',
-    introNote: 'No data is stored. Your answers stay in your browser and disappear when you close the tab. Screenshot your result if you want to track it over time.',
+    introNote: 'Your answers never leave your browser and disappear when you close the tab. We only count anonymous visits: no cookies, nothing that identifies you. Screenshot your result if you want to track it over time.',
     startBtn: 'Start the assessment',
     backBtn: 'Back',
     nextBtn: 'Next',
@@ -249,7 +264,7 @@ This is educational, not personal medical advice. Your biology, history, and con
     langToggle: 'EN',
     introH1: '¿Cómo estás durmiendo realmente?',
     introBody: 'Seis preguntas. Un minuto. Una imagen clara del estado de tu sueño en las dimensiones que predicen la salud a largo plazo, más allá de las horas que duermes.',
-    introNote: 'No se guarda ningún dato. Tus respuestas se quedan en tu navegador y desaparecen al cerrar la pestaña. Haz una captura si quieres llevar un seguimiento.',
+    introNote: 'Tus respuestas nunca salen de tu navegador y desaparecen al cerrar la pestaña. Solo contamos visitas anónimas: sin cookies, nada que te identifique. Haz una captura si quieres llevar un seguimiento.',
     startBtn: 'Empezar la evaluación',
     backBtn: 'Volver',
     nextBtn: 'Siguiente',
@@ -327,6 +342,7 @@ function show(id) {
 }
 
 function startAssessment() {
+  track('started-' + lang);
   answers = new Array(6).fill(null);
   current = 0;
   renderQuestion();
@@ -390,6 +406,7 @@ function showResult() {
   if (total >= 18) { interpEl.textContent = s.interpGood; interpEl.className = 'result-interp good'; }
   else if (total >= 12) { interpEl.textContent = s.interpMid; interpEl.className = 'result-interp mid'; }
   else { interpEl.textContent = s.interpLow; interpEl.className = 'result-interp low'; }
+  track('finished-' + interpEl.className.split(' ').pop());
 
   drawRadar();
 
